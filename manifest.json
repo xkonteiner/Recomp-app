@@ -1,0 +1,29 @@
+---
+
+
+### 1. `manifest.json`
+
+```json
+{
+  "name": "Recomp & LDL Tracker",
+  "short_name": "Recomp LDL",
+  "description": "Διατροφή, Gemini AI Tracker, Platorel & Ψύλλιο, Προπόνηση και Πρόοδος Λιπιδίων.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "lang": "el",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+```
+
+---
