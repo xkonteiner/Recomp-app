@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Recomp & LDL Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root { --bg:#0b1120; --surface:#131c31; --surface-2:#1b2742; --border:rgba(148,163,184,0.16); --text:#f1f5f9; --muted:#94a3b8; --emerald:#10b981; --emerald-dim:rgba(16,185,129,0.16); --amber:#f59e0b; --amber-dim:rgba(245,158,11,0.16); --red:#ef4444; --red-dim:rgba(239,68,68,0.16); --blue:#38bdf8; --blue-dim:rgba(56,189,248,0.16); --purple:#a78bfa; --purple-dim:rgba(167,139,250,0.16); --radius:18px; --safe-bottom:env(safe-area-inset-bottom,0px); }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:15px; line-height:1.45; overscroll-behavior-y:contain; }
+    body { padding-bottom:calc(84px + var(--safe-bottom)); }
+    .app-header { position:sticky; top:0; z-index:40; background:rgba(11,17,32,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand-icon { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#065f46,#10b981); display:grid; place-items:center; font-weight:800; color:#fff; font-size:15px; flex-shrink:0; }
+    .brand-title { font-weight:800; font-size:16px; letter-spacing:-0.2px; }
+    .brand-sub { font-size:11px; color:var(--muted); }
+    .icon-btn { min-width:42px; height:42px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:18px; padding:0 10px; }
+    .icon-btn:active { transform:scale(0.96); }
+    .container { max-width:640px; margin:0 auto; padding:14px 14px 24px; }
+    .tab-panel { display:none; animation:fadeIn 0.18s ease-out; }
+    .tab-panel.active { display:block; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:14px; }
+    .card-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+    .card-title { font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px; margin:0; }
+    .muted { color:var(--muted); font-size:13px; }
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+    .badge-green { background:var(--emerald-dim); color:#34d399; }
+    .badge-amber { background:var(--amber-dim); color:#fbbf24; }
+    .badge-red { background:var(--red-dim); color:#f87171; }
+    .badge-blue { background:var(--blue-dim); color:#38bdf8; }
+    .badge-purple { background:var(--purple-dim); color:#c4b5fd; }
+    .btn { width:100%; min-height:48px; border-radius:14px; border:none; font-weight:700; font-size:15px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 16px; transition:transform 0.1s,opacity 0.15s; }
+    .btn:active { transform:scale(0.98); }
+    .btn:disabled { opacity:0.55; cursor:not-allowed; }
+    .btn-primary { background:var(--emerald); color:#052e16; }
+    .btn-secondary { background:var(--surface-2); color:var(--text); border:1px solid var(--border); }
+    .btn-blue { background:var(--blue); color:#082f49; }
+    .btn-sm { min-height:38px; font-size:13px; padding:6px 12px; width:auto; border-radius:10px; }
+    input,textarea,select { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:15px; font-family:inherit; outline:none; }
+    input:focus,textarea:focus,select:focus { border-color:var(--emerald); }
+    textarea { resize:vertical; min-height:76px; }
+    label.field-label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .date-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+    .segmented { display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--bg); padding:5px; border-radius:14px; border:1px solid var(--border); }
+    .seg-btn { min-height:44px; border:none; border-radius:10px; background:transparent; color:var(--muted); font-weight:700; font-size:13px; cursor:pointer; padding:6px 8px; line-height:1.2; }
+    .seg-btn.active { background:var(--emerald); color:#052e16; }
+    .macro-item { margin-bottom:12px; }
+    .macro-item:last-child { margin-bottom:0; }
+    .macro-top { display:flex; justify-content:space-between; align-items:baseline; font-size:13px; margin-bottom:5px; }
+    .macro-name { font-weight:700; }
+    .macro-val { font-variant-numeric:tabular-nums; color:var(--muted); font-size:13px; }
+    .macro-val strong { color:var(--text); }
+    .progress-track { width:100%; height:11px; background:var(--bg); border-radius:999px; overflow:hidden; border:1px solid rgba(148,163,184,0.1); }
+    .progress-fill { height:100%; border-radius:999px; transition:width 0.3s ease,background-color 0.25s ease; }
+    .alert-box { border-radius:12px; padding:10px 12px; font-size:13px; font-weight:600; display:flex; align-items:flex-start; gap:8px; margin-top:10px; }
+    .alert-red { background:var(--red-dim); color:#fecaca; border:1px solid rgba(239,68,68,0.4); }
+    .alert-green { background:var(--emerald-dim); color:#a7f3d0; border:1px solid rgba(16,185,129,0.4); }
+    .alert-amber { background:var(--amber-dim); color:#fde68a; border:1px solid rgba(245,158,11,0.4); }
+    .meal-item { background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .meal-info { flex:1; min-width:0; }
+    .meal-name { font-weight:700; font-size:14px; margin-bottom:4px; word-break:break-word; }
+    .meal-macros { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; }
+    .pill { background:var(--surface); padding:2px 7px; border-radius:6px; font-variant-numeric:tabular-nums; }
+    .check-row { display:flex; align-items:center; gap:12px; background:var(--bg); border:1px solid var(--border); border-radius:13px; padding:11px 12px; margin-bottom:8px; cursor:pointer; min-height:48px; }
+    .check-row.checked { border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.08); }
+    .check-box { width:24px; height:24px; border-radius:7px; border:2px solid var(--muted); display:grid; place-items:center; flex-shrink:0; font-size:14px; font-weight:800; color:#052e16; }
+    .check-row.checked .check-box { background:var(--emerald); border-color:var(--emerald); }
+    .water-box { display:flex; align-items:center; justify-content:space-between; background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:10px 12px; margin-top:10px; }
+    .water-controls { display:flex; align-items:center; gap:10px; }
+    .circle-btn { width:40px; height:40px; border-radius:50%; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:20px; font-weight:700; cursor:pointer; display:grid; place-items:center; }
+    .ex-card { background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:10px; }
+    .ex-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px; }
+    .ex-name { font-weight:700; font-size:14px; }
+    .ex-target { font-size:12px; color:var(--emerald); font-weight:600; }
+    .ex-inputs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .ex-inputs input { padding:9px 8px; text-align:center; font-weight:700; }
+    .recipe-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
+    .recipe-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px; }
+    .recipe-title { font-weight:800; font-size:15px; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:50; background:rgba(15,23,42,0.96); backdrop-filter:blur(14px); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(4,1fr); padding:6px 6px calc(6px + var(--safe-bottom)); }
+    .nav-btn { background:transparent; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:6px 4px; border-radius:12px; cursor:pointer; font-size:11px; font-weight:600; min-height:54px; }
+    .nav-btn .nav-ico { font-size:20px; line-height:1; }
+    .nav-btn.active { color:var(--emerald); background:rgba(16,185,129,0.1); }
+    .modal-backdrop { position:fixed; inset:0; z-index:100; background:rgba(2,6,23,0.78); backdrop-filter:blur(4px); display:none; align-items:flex-end; justify-content:center; padding:12px; }
+    .modal-backdrop.open { display:flex; }
+    .modal-sheet { width:100%; max-width:560px; max-height:88vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:18px; animation:slideUp 0.2s ease-out; }
+    @keyframes slideUp { from { transform:translateY(20px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+    .toast { position:fixed; top:72px; left:50%; transform:translateX(-50%) translateY(-10px); background:#1e293b; color:#f8fafc; border:1px solid var(--emerald); padding:10px 16px; border-radius:999px; font-size:13px; font-weight:700; z-index:200; opacity:0; pointer-events:none; transition:opacity 0.2s,transform 0.2s; max-width:90vw; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.4); }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .svg-chart { width:100%; height:auto; display:block; overflow:visible; }
+    .stat-box { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px; text-align:center; }
+    .stat-num { font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; }
+    .stat-lbl { font-size:11px; color:var(--muted); }
+    .install-banner { background:linear-gradient(135deg,rgba(16,185,129,0.2),rgba(56,189,248,0.15)); border:1px solid rgba(16,185,129,0.4); border-radius:14px; padding:10px 12px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">LDL</div>
+      <div>
+        <div class="brand-title">Recomp &amp; LDL</div>
+        <div class="brand-sub">31 ετών • 1.76μ • Platorel 5mg</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnOpenSettings" title="Ρυθμίσεις, AI Key &amp; Backup" aria-label="Ρυθμίσεις">⚙️</button>
+  </header>
+
+  <main class="container">
+    <div id="installBanner" class="install-banner hidden">
+      <div>
+        <div style="font-weight:700;font-size:13px;">Εγκατάσταση ως Εφαρμογή Android</div>
+        <div class="muted" style="font-size:12px;">Πρόσθεσέ την στην αρχική οθόνη για offline χρήση.</div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnInstallPWA">Εγκατάσταση</button>
+    </div>
+
+    <section id="tab-today" class="tab-panel active">
+      <div class="card">
+        <div class="date-bar">
+          <button class="icon-btn" id="btnPrevDay" aria-label="Προηγούμενη μέρα">◀</button>
+          <div style="text-align:center;">
+            <div id="currentDateLabel" style="font-weight:800;font-size:15px;">Σήμερα</div>
+            <div id="currentDateSub" class="muted" style="font-size:12px;"></div>
+          </div>
+          <button class="icon-btn" id="btnNextDay" aria-label="Επόμενη μέρα">▶</button>
+        </div>
+        <label class="field-label">Τύπος Ημέρας &amp; Θερμιδικός Στόχος</label>
+        <div class="segmented">
+          <button class="seg-btn" id="btnDayRest" data-daytype="rest">Ημέρα Ξεκούρασης<br><span style="font-size:11px;font-weight:600;opacity:0.85;">1.850 kcal • 145g Πρωτ.</span></button>
+          <button class="seg-btn" id="btnDayTrain" data-daytype="training">Ημέρα Προπόνησης<br><span style="font-size:11px;font-weight:600;opacity:0.85;">2.050 kcal • 155g Πρωτ.</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📊 Ημερήσια Macros</h2>
+          <span class="badge badge-blue" id="remainingKcalBadge">Υπόλοιπο: 1850 kcal</span>
+        </div>
+        <div id="macrosContainer"></div>
+        <div id="satFatAlert"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🤖 AI Καταγραφή Γεύματος</h2>
+          <span class="badge" id="aiStatusBadge"></span>
+        </div>
+        <label class="field-label" for="aiMealInput">Γράψε ελεύθερα στα Ελληνικά τι έφαγες:</label>
+        <textarea id="aiMealInput" placeholder="π.χ. 1 τορτίγια ολικής με 120γρ στήθος κοτόπουλο, 2 φέτες νουνού high protein, 1 αυγό και 2 κ.σ. σπιτική ταρτάρ"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-primary" id="btnAiLogMeal">✨ Υπολογισμός &amp; Προσθήκη</button>
+          <button class="btn btn-secondary btn-sm" id="btnManualMeal" style="min-height:48px;white-space:nowrap;">+ Χειροκίνητα</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">🍽️ Έξυπνη Πρόταση Επόμενου Γεύματος</h2></div>
+        <label class="field-label" for="pantryInput">Τι υλικά έχεις σπίτι; (προαιρετικό)</label>
+        <input id="pantryInput" type="text" placeholder="π.χ. γιαούρτι 0%, τόνος, αβοκάντο, βρώμη, ντοματίνια..." />
+        <button class="btn btn-blue" id="btnSuggestMeal" style="margin-top:10px;">🧠 Τι να φάω τώρα;</button>
+        <div id="aiSuggestionsBox" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">💊 Platorel 5mg &amp; Ψύλλιο</h2>
+          <span class="badge" id="psylliumWindowBadge">Υπολογισμός...</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="platorelTimeInput">Ώρα λήψης Platorel</label>
+            <input type="time" id="platorelTimeInput" value="14:00" />
+          </div>
+          <div>
+            <label class="field-label">Τρέχουσα κατάσταση</label>
+            <div id="platorelTakenToggle" class="check-row" style="margin-bottom:0;height:47px;">
+              <div class="check-box">✓</div>
+              <div style="font-weight:700;font-size:13px;">Έλαβα Platorel</div>
+            </div>
+          </div>
+        </div>
+        <div id="psylliumWindowAlert"></div>
+        <div style="margin-top:12px;">
+          <label class="field-label">Ημερήσιες δόσεις Ψυλλίου (Psyllium Husk — 2/ημέρα)</label>
+          <div id="psylliumList"></div>
+        </div>
+        <div class="water-box">
+          <div>
+            <div style="font-weight:700;font-size:14px;">💧 Ποτήρια Νερού</div>
+            <div class="muted" style="font-size:12px;">Στόχος: 10 ποτήρια (απαραίτητο με ψύλλιο)</div>
+          </div>
+          <div class="water-controls">
+            <button class="circle-btn" id="btnWaterMinus">−</button>
+            <span id="waterCount" style="font-size:18px;font-weight:800;min-width:34px;text-align:center;">0</span>
+            <button class="circle-btn" id="btnWaterPlus">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🛡️ LDL Shield Checklist</h2>
+          <span class="badge badge-green" id="ldlShieldScore">0 / 7</span>
+        </div>
+        <p class="muted" style="margin-top:0;margin-bottom:10px;">Τροφές-ασπίδα που μειώνουν τη χοληστερόλη LDL:</p>
+        <div id="ldlShieldList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📋 Καταγεγραμμένα Γεύματα</h2>
+          <span class="muted" id="mealCountLabel">0 γεύματα</span>
+        </div>
+        <div id="todayMealsList"></div>
+      </div>
+    </section>
+
+    <section id="tab-workout" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🗓️ Εβδομαδιαίος Στόχος</h2>
+          <span class="badge badge-purple" id="weekRangeLabel">Τρέχουσα Εβδομάδα</span>
+        </div>
+        <div class="grid-2">
+          <div class="stat-box"><div class="stat-num" id="weeklyWeightsStatus">0 / 1</div><div class="stat-lbl">Βάρη (Full Body 50')</div></div>
+          <div class="stat-box"><div class="stat-num" id="weeklyFootballStatus">0 / 1</div><div class="stat-lbl">Ποδόσφαιρο 8x8 (60')</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🏋️‍♂️ Full Body 50' (Φιλικό για 8x8)</h2>
+          <span class="badge badge-blue">Progressive Overload</span>
+        </div>
+        <p class="muted" style="margin-top:0;margin-bottom:12px;">Επιλεγμένος όγκος σε πόδια &amp; κορμό ώστε να χτίζεις μύες χωρίς να βαραίνουν τα πόδια σου πριν το ποδόσφαιρο.</p>
+        <div id="exercisesContainer"></div>
+        <button class="btn btn-primary" id="btnFinishGym" style="margin-top:8px;">✅ Ολοκλήρωση &amp; Αποθήκευση Προπόνησης Βαρών</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">⚽ Ποδόσφαιρο 8x8 &amp; Έλεγχος Στατίνης</h2></div>
+        <div id="footballDoneToggle" class="check-row">
+          <div class="check-box">✓</div>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Ολοκλήρωσα τον αγώνα 8x8 (60')</div>
+            <div class="muted" style="font-size:12px;">Μετράει στον εβδομαδιαίο στόχο &amp; ενεργοποιεί υπενθύμιση ενυδάτωσης</div>
+          </div>
+        </div>
+        <label class="field-label" style="margin-top:12px;">Quick Check Μυϊκής Κατάστασης (λόγω Platorel / Στατίνης):</label>
+        <select id="statinMuscleSelect">
+          <option value="great">🟢 Άριστη — Καμία μυϊκή ενόχληση</option>
+          <option value="mild">🟡 Ήπιο πιάσιμο (DOMS) — Φυσιολογικό μετά από άσκηση</option>
+          <option value="pain">🔴 Ασυνήθιστος πόνος / αδυναμία / κράμπες — Προσοχή στατίνης</option>
+        </select>
+        <div id="statinAdviceBox" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-recipes" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">⚡ Προσθήκη με 1 Κλικ</h2>
+          <button class="btn btn-primary btn-sm" id="btnNewFavorite">+ Νέο Αγαπημένο</button>
+        </div>
+        <p class="muted" style="margin:0;">Πάτησε <strong>«+ Προσθήκη»</strong> για άμεση καταχώρηση στη σημερινή ημέρα (<span id="recipesTargetDate"></span>).</p>
+      </div>
+      <div id="recipesList"></div>
+    </section>
+
+    <section id="tab-progress" class="tab-panel">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">📈 Εβδομαδιαίος Μέσος Όρος (7 Ημέρες)</h2></div>
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="stat-box"><div class="stat-num" id="avgKcal">0</div><div class="stat-lbl">kcal / ημέρα</div></div>
+          <div class="stat-box"><div class="stat-num" style="color:var(--blue);" id="avgProtein">0g</div><div class="stat-lbl">Πρωτεΐνη / ημέρα</div></div>
+          <div class="stat-box"><div class="stat-num" id="avgSatFat">0g</div><div class="stat-lbl">Κορεσμένα / ημέρα</div></div>
+        </div>
+        <div class="segmented" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px;">
+          <button class="seg-btn active" data-chart="calories">Θερμίδες</button>
+          <button class="seg-btn" data-chart="protein">Πρωτεΐνη</button>
+          <button class="seg-btn" data-chart="saturatedFat">Κορεσμένα (&lt;14g)</button>
+        </div>
+        <div id="weeklyChartBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">⚖️ Σωματικό Βάρος (Στόχος Recomp)</h2>
+          <span class="badge badge-blue" id="weightDeltaBadge">75.0 kg</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div><label class="field-label" for="weightInput">Νέα μέτρηση (kg)</label><input type="number" step="0.1" id="weightInput" placeholder="π.χ. 74.6" /></div>
+          <div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" id="btnAddWeight">Καταγραφή</button></div>
+        </div>
+        <div id="weightChartBox" style="margin-top:8px;"></div>
+        <div id="weightHistoryList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">🩸 Εξετάσεις Λιπιδίων (mg/dL)</h2></div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div><label class="field-label" for="lipidDate">Ημερομηνία</label><input type="date" id="lipidDate" /></div>
+          <div><label class="field-label" for="lipidTotal">Ολική Χοληστερόλη</label><input type="number" id="lipidTotal" placeholder="π.χ. 185" /></div>
+        </div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div><label class="field-label" for="lipidLDL">LDL</label><input type="number" id="lipidLDL" placeholder="π.χ. 95" /></div>
+          <div><label class="field-label" for="lipidHDL">HDL</label><input type="number" id="lipidHDL" placeholder="π.χ. 55" /></div>
+          <div><label class="field-label" for="lipidTG">Τριγλυκερίδια</label><input type="number" id="lipidTG" placeholder="π.χ. 90" /></div>
+        </div>
+        <button class="btn btn-blue" id="btnAddLipid">+ Προσθήκη Εξέτασης</button>
+        <div id="lipidList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">💾 Ασφάλεια Δεδομένων (JSON Backup)</h2></div>
+        <div class="grid-2">
+          <button class="btn btn-secondary" id="btnExportProgress">⬇️ Εξαγωγή JSON</button>
+          <button class="btn btn-secondary" id="btnImportProgress">⬆️ Εισαγωγή JSON</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Κύρια πλοήγηση">
+    <button class="nav-btn active" data-tab="today"><span class="nav-ico">🥗</span><span>Σήμερα</span></button>
+    <button class="nav-btn" data-tab="workout"><span class="nav-ico">🏋️</span><span>Προπόνηση</span></button>
+    <button class="nav-btn" data-tab="recipes"><span class="nav-ico">⚡</span><span>Συνταγές</span></button>
+    <button class="nav-btn" data-tab="progress"><span class="nav-ico">📈</span><span>Πρόοδος</span></button>
+  </nav>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="card-header"><h3 class="card-title">⚙️ Ρυθμίσεις, AI &amp; Backup</h3><button class="icon-btn" data-close-modal="settingsModal">✕</button></div>
+      <div style="margin-bottom:14px;">
+        <label class="field-label" for="geminiKeyInput">Gemini API Key (Google AI Studio)</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIza..." />
+        <div class="muted" style="font-size:11px;margin-top:4px;">Αποθηκεύεται μόνο τοπικά στο κινητό σου (localStorage). Χωρίς κλειδί, λειτουργεί ο τοπικός εκτιμητής τροφών.</div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="field-label" for="geminiModelSelect">Μοντέλο Gemini</label>
+        <select id="geminiModelSelect">
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash (Προτεινόμενο)</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Ταχύτατο / Οικονομικό)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="btnSaveSettings" style="margin-bottom:14px;">💾 Αποθήκευση Ρυθμίσεων AI</button>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+      <label class="field-label">Εξαγωγή / Εισαγωγή Backup (JSON)</label>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button class="btn btn-secondary" id="btnExportModal">⬇️ Εξαγωγή JSON</button>
+        <button class="btn btn-secondary" id="btnImportModal">⬆️ Εισαγωγή JSON</button>
+      </div>
+      <input type="file" id="importFileInput" accept="application/json,.json" class="hidden" />
+      <div class="alert-box alert-amber" style="margin-top:8px;">
+        <span>📱</span>
+        <div style="font-weight:500;font-size:12px;"><strong>Εγκατάσταση σε Android:</strong> Άνοιξε τη σελίδα από Chrome (HTTPS) και πάτα <strong>⋮ → «Προσθήκη στην αρχική οθόνη»</strong>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="manualMealModal">
+    <div class="modal-sheet">
+      <div class="card-header"><h3 class="card-title">➕ Χειροκίνητη Προσθήκη Γεύματος</h3><button class="icon-btn" data-close-modal="manualMealModal">✕</button></div>
+      <div style="margin-bottom:10px;"><label class="field-label" for="manName">Ονομασία Γεύματος</label><input type="text" id="manName" placeholder="π.χ. Ομελέτα με ασπράδια" /></div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div><label class="field-label" for="manKcal">Θερμίδες (kcal)</label><input type="number" id="manKcal" placeholder="320" /></div>
+        <div><label class="field-label" for="manProt">Πρωτεΐνη (g)</label><input type="number" step="0.1" id="manProt" placeholder="28" /></div>
+      </div>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div><label class="field-label" for="manCarb">Υδατ. (g)</label><input type="number" step="0.1" id="manCarb" placeholder="12" /></div>
+        <div><label class="field-label" for="manFat">Λιπαρά (g)</label><input type="number" step="0.1" id="manFat" placeholder="10" /></div>
+        <div><label class="field-label" for="manSat">Κορεσμ. (g)</label><input type="number" step="0.1" id="manSat" placeholder="2.2" /></div>
+      </div>
+      <button class="btn btn-primary" id="btnSaveManualMeal">Προσθήκη στο Σήμερα</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="newFavModal">
+    <div class="modal-sheet">
+      <div class="card-header"><h3 class="card-title">⭐ Νέο Αγαπημένο Γεύμα</h3><button class="icon-btn" data-close-modal="newFavModal">✕</button></div>
+      <div style="margin-bottom:10px;"><label class="field-label" for="favName">Τίτλος</label><input type="text" id="favName" placeholder="π.χ. Σαλάτα Τόνος &amp; Φασόλια" /></div>
+      <div style="margin-bottom:10px;"><label class="field-label" for="favDesc">Υλικά / Συνταγή (προαιρετικό)</label><textarea id="favDesc" placeholder="π.χ. 1 κονσέρβα τόνος σε νερό, 100γρ φασόλια, 1 κ.σ. ελαιόλαδο, λεμόνι"></textarea></div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div><label class="field-label" for="favKcal">Θερμίδες (kcal)</label><input type="number" id="favKcal" placeholder="380" /></div>
+        <div><label class="field-label" for="favProt">Πρωτεΐνη (g)</label><input type="number" step="0.1" id="favProt" placeholder="36" /></div>
+      </div>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div><label class="field-label" for="favCarb">Υδατ. (g)</label><input type="number" step="0.1" id="favCarb" placeholder="22" /></div>
+        <div><label class="field-label" for="favFat">Λιπαρά (g)</label><input type="number" step="0.1" id="favFat" placeholder="14" /></div>
+        <div><label class="field-label" for="favSat">Κορεσμ. (g)</label><input type="number" step="0.1" id="favSat" placeholder="2.0" /></div>
+      </div>
+      <button class="btn btn-primary" id="btnSaveFav">Αποθήκευση Αγαπημένου</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="recipeDetailModal">
+    <div class="modal-sheet">
+      <div class="card-header"><h3 class="card-title" id="rdTitle">Συνταγή</h3><button class="icon-btn" data-close-modal="recipeDetailModal">✕</button></div>
+      <div id="rdBody" style="font-size:14px;line-height:1.6;"></div>
+      <button class="btn btn-primary" id="rdQuickAddBtn" style="margin-top:14px;">+ Προσθήκη στο Σήμερα</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'recomp_ldl_app_v1';
+      const GOALS = {
+        rest: { label:'Ημέρα Ξεκούρασης', calories:1850, protein:145, carbs:185, fat:58, saturatedFat:14 },
+        training: { label:'Ημέρα Προπόνησης', calories:2050, protein:155, carbs:220, fat:61, saturatedFat:14 }
+      };
+      const LDL_SHIELD_ITEMS = [
+        { id:'psyllium', label:'Ψύλλιο (Psyllium Husk)', tip:'Διαλυτές ίνες — δεσμεύει χολικά οξέα' },
+        { id:'oats', label:'Βρώμη / Κριθάρι', tip:'β-γλυκάνες που ρίχνουν την LDL' },
+        { id:'legumes', label:'Όσπρια (φακές, ρεβίθια, φασόλια)', tip:'Φυτική πρωτεΐνη + φυτικές ίνες' },
+        { id:'nuts', label:'Καρύδια / Φιστίκια Αιγίνης', tip:'Ω3 & φυτοστερόλες σε ελεγχόμενη δόση' },
+        { id:'greens', label:'Σταυρανθή / Πράσινα λαχανικά', tip:'Μπρόκολο, σπανάκι, ρόκα, λάχανο' },
+        { id:'olive', label:'Ωμό Ελαιόλαδο (EVOO)', tip:'Πολυφαινόλες & μονοακόρεστα' },
+        { id:'fruit', label:'Μήλο / Μούρα', tip:'Πηκτίνη & αντιοξειδωτικά' }
+      ];
+      const DEFAULT_RECIPES = [
+        {
+          id:'tartar', builtIn:true, name:'Σπιτική Σος Ταρτάρ (2 κ.σ. / 40γρ.)',
+          calories:52, protein:2.8, carbs:1.8, fat:3.6, saturatedFat:0.5,
+          summary:'Χαμηλά κορεσμένα λιπαρά, ιδανική για wrap & κοτόπουλο.',
+          fullRecipe:['200γρ γιαούρτι 0%','2 κ.σ. μαγιονέζα (κατά προτίμηση light)','2 αγγουράκια τουρσί ψιλοκομμένα','1 κ.σ. κάπαρη ψιλοκομμένη','1 κ.γ. μουστάρδα Dijon','1 κ.σ. χυμός λεμονιού','Φρέσκος μαϊντανός ψιλοκομμένος','½ κ.γ. μέλι','Σκόνη σκόρδου & φρεσκοτριμμένο πιπέρι']
+        },
+        {
+          id:'wrap', builtIn:true, name:'Wrap Κοτόπουλο & Νουνού (1 τεμ.)',
+          calories:522, protein:53, carbs:34, fat:18, saturatedFat:5.6,
+          summary:'1 τορτίγια ολικής, 120γρ στήθος κοτόπουλο, 2 φέτες Νουνού High Protein, 1 βραστό αυγό, 2 κ.σ. σπιτική ταρτάρ, αγγούρι/ντοματίνια.',
+          fullRecipe:['1 τορτίγια ολικής άλεσης','120γρ ψητό στήθος κοτόπουλο','2 φέτες τυρί Νουνού High Protein','1 βραστό αυγό','2 κ.σ. σπιτική σος ταρτάρ (40γρ)','Αγγούρι & ντοματίνια']
+        },
+        {
+          id:'bowl_walnuts', builtIn:true, name:'Μπολ Γιαούρτι 0% + Μπανάνα + Μέλι + 4 Καρύδια',
+          calories:310, protein:21, carbs:40, fat:8.5, saturatedFat:0.7,
+          summary:'Πλούσιο σε ωμέγα-3 φυτικά λιπαρά, σχεδόν μηδενικά κορεσμένα.',
+          fullRecipe:['200γρ στραγγιστό γιαούρτι 0%','1 μέτρια μπανάνα σε φέτες','1 κ.γ. μέλι','4 ολόκληρα καρύδια σπασμένα']
+        },
+        {
+          id:'bowl_pistachio', builtIn:true, name:'Μπολ Γιαούρτι 0% + Ψύλλιο + 1 κ.γ. Βούτυρο Φιστικιού Αιγίνης',
+          calories:195, protein:21, carbs:10, fat:7.5, saturatedFat:0.9,
+          summary:'Στοχευμένο σνακ για μείωση LDL (πρόσεξε το ±2.5ω παράθυρο Platorel!).',
+          fullRecipe:['200γρ στραγγιστό γιαούρτι 0%','1 κ.γ. Psyllium Husk (μαζί με 1-2 ποτήρια νερό)','1 κ.γ. 100% βούτυρο φιστικιού Αιγίνης']
+        },
+        {
+          id:'clear_whey', builtIn:true, name:'1 Scoop Myprotein Clear Whey',
+          calories:85, protein:20, carbs:0.5, fat:0, saturatedFat:0,
+          summary:'Καθαρή πρωτεΐνη χωρίς λιπαρά και κορεσμένα — ιδανική μετά το γυμναστήριο ή 8x8.',
+          fullRecipe:['1 scoop (25γρ) Myprotein Clear Whey Isolate','350-400ml κρύο νερό']
+        }
+      ];
+      const DEFAULT_EXERCISES = [
+        { id:'goblet', name:'Goblet Squat ή Leg Press', target:'3 σετ × 10-12 επαν.', muscle:'Πόδια (Ελεγχόμενος όγκος)', sets:3, reps:10, weight:40 },
+        { id:'rdl', name:'Romanian Deadlift (Αλτήρες/Μπάρα)', target:'3 σετ × 10 επαν.', muscle:'Οπίσθιοι Μηριαίοι (Πρόληψη 8x8)', sets:3, reps:10, weight:40 },
+        { id:'incline', name:'Πιέσεις Στήθους σε Επικλινή (Αλτήρες)', target:'3 σετ × 8-12 επαν.', muscle:'Στήθος', sets:3, reps:10, weight:20 },
+        { id:'row', name:'Έλξεις Τροχαλίας ή Κωπηλατική', target:'3 σετ × 10-12 επαν.', muscle:'Πλάτη', sets:3, reps:10, weight:50 },
+        { id:'ohp', name:'Πιέσεις Ώμων (Αλτήρες) / Πλάγιες', target:'3 σετ × 10-12 επαν.', muscle:'Ώμοι', sets:3, reps:10, weight:14 },
+        { id:'core', name:'Plank / Face Pulls', target:'3 σετ × 12-15 επαν.', muscle:'Κορμός & Στάση', sets:3, reps:15, weight:15 }
+      ];
+
+      function getLocalDateStr(date = new Date()) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      }
+      function addDays(dateStr, delta) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + delta);
+        return getLocalDateStr(dt);
+      }
+      function getWeekKey(dateStr = getLocalDateStr()) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const day = dt.getDay();
+        dt.setDate(dt.getDate() + (day === 0 ? -6 : 1 - day));
+        return getLocalDateStr(dt);
+      }
+      function formatGreekDate(dateStr) {
+        const today = getLocalDateStr();
+        if (dateStr === today) return 'Σήμερα';
+        if (dateStr === addDays(today, -1)) return 'Χθες';
+        if (dateStr === addDays(today, 1)) return 'Αύριο';
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString('el-GR', { weekday:'short', day:'numeric', month:'short' });
+      }
+      function escapeHtml(str) {
+        return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      }
+      function round1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function createInitialState() {
+        return {
+          settings: { geminiApiKey:'', geminiModel:'gemini-3.8-flash', platorelTime:'14:00' },
+          days: {},
+          recipes: JSON.parse(JSON.stringify(DEFAULT_RECIPES)),
+          exerciseTemplates: JSON.parse(JSON.stringify(DEFAULT_EXERCISES)),
+          exerciseLast: {},
+          workoutsByWeek: {},
+          weights: [{ id:'init_w', date:getLocalDateStr(), kg:75.0 }],
+          lipids: []
+        };
+      }
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          const p = JSON.parse(raw);
+          const b = createInitialState();
+          return {
+            ...b, ...p,
+            settings: { ...b.settings, ...(p.settings || {}) },
+            recipes: Array.isArray(p.recipes) && p.recipes.length ? p.recipes : b.recipes,
+            exerciseTemplates: Array.isArray(p.exerciseTemplates) && p.exerciseTemplates.length ? p.exerciseTemplates : b.exerciseTemplates,
+            weights: Array.isArray(p.weights) && p.weights.length ? p.weights : b.weights,
+            lipids: Array.isArray(p.lipids) ? p.lipids : []
+          };
+        } catch { return createInitialState(); }
+      }
+
+      let state = loadState();
+      let selectedDate = getLocalDateStr();
+      let activeChartMetric = 'calories';
+      let currentDetailRecipeId = null;
+
+      function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      function getDayData(dateStr) {
+        if (!state.days[dateStr]) {
+          state.days[dateStr] = {
+            dayType:'rest', meals:[], platorelTime:state.settings.platorelTime || '14:00',
+            platorelTaken:false, psylliumDoses:[false,false], waterGlasses:0, ldlShield:{}
+          };
+        }
+        return state.days[dateStr];
+      }
+      function getWeekWorkout(weekKey = getWeekKey()) {
+        if (!state.workoutsByWeek[weekKey]) {
+          state.workoutsByWeek[weekKey] = {
+            weightsDone:false, weightsDate:null, footballDone:false, footballDate:null, muscleStatus:'great',
+            exerciseLog: state.exerciseTemplates.map((ex) => {
+              const last = state.exerciseLast[ex.id];
+              return { id:ex.id, sets:last ? last.sets : ex.sets, reps:last ? last.reps : ex.reps, weight:last ? last.weight : ex.weight };
+            })
+          };
+        }
+        return state.workoutsByWeek[weekKey];
+      }
+
+      function minsToHHMM(totalMins) {
+        const m = ((totalMins % 1440) + 1440) % 1440;
+        return `${String(Math.floor(m / 60)).padStart(2,'0')}:${String(m % 60).padStart(2,'0')}`;
+      }
+      function evaluatePsylliumWindow(platorelTimeStr) {
+        const [ph, pm] = (platorelTimeStr || '14:00').split(':').map(Number);
+        const pMins = (isNaN(ph) ? 14 : ph) * 60 + (isNaN(pm) ? 0 : pm);
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        let diff = Math.abs(nowMins - pMins);
+        diff = Math.min(diff, 1440 - diff);
+        const isSafe = diff > 150;
+        return { isSafe, unsafeStart:minsToHHMM(pMins - 150), unsafeEnd:minsToHHMM(pMins + 150), minsRemaining:isSafe ? 0 : (151 - diff), nowStr:minsToHHMM(nowMins) };
+      }
+
+      function renderToday() {
+        const day = getDayData(selectedDate);
+        const goal = GOALS[day.dayType] || GOALS.rest;
+        document.getElementById('currentDateLabel').textContent = formatGreekDate(selectedDate);
+        const [y, m, d] = selectedDate.split('-').map(Number);
+        document.getElementById('currentDateSub').textContent = new Date(y, m - 1, d).toLocaleDateString('el-GR', { day:'numeric', month:'long', year:'numeric' });
+        document.getElementById('recipesTargetDate').textContent = formatGreekDate(selectedDate);
+        document.getElementById('btnDayRest').classList.toggle('active', day.dayType === 'rest');
+        document.getElementById('btnDayTrain').classList.toggle('active', day.dayType === 'training');
+
+        const totals = day.meals.reduce((acc, meal) => ({
+          calories: acc.calories + (Number(meal.calories) || 0),
+          protein: acc.protein + (Number(meal.protein) || 0),
+          carbs: acc.carbs + (Number(meal.carbs) || 0),
+          fat: acc.fat + (Number(meal.fat) || 0),
+          saturatedFat: acc.saturatedFat + (Number(meal.saturatedFat) || 0)
+        }), { calories:0, protein:0, carbs:0, fat:0, saturatedFat:0 });
+
+        const remKcal = Math.round(goal.calories - totals.calories);
+        const remBadge = document.getElementById('remainingKcalBadge');
+        remBadge.textContent = remKcal >= 0 ? `Υπόλοιπο: ${remKcal} kcal` : `Υπέρβαση: +${Math.abs(remKcal)} kcal`;
+        remBadge.className = 'badge ' + (remKcal >= 0 ? 'badge-blue' : 'badge-amber');
+
+        const sat = round1(totals.saturatedFat);
+        let satColor = '#10b981', satAlertHtml = '';
+        if (sat > 14) {
+          satColor = '#ef4444';
+          satAlertHtml = `<div class="alert-box alert-red"><span>🚨</span><div>Προσοχή Κορεσμένα (&gt;14g): Έφτασες τα <strong>${sat}g</strong>! Απόφυγε άλλα ζωικά λιπαρά/τυριά σήμερα για προστασία της LDL.</div></div>`;
+        } else if (sat >= 11) {
+          satColor = '#f59e0b';
+          satAlertHtml = `<div class="alert-box alert-amber"><span>⚠️</span><div>Πλησιάζεις το όριο (11–14g): <strong>${sat}g</strong> από ${goal.saturatedFat}g μέγιστο. Προτίμησε άπαχη πρωτεΐνη στο επόμενο γεύμα.</div></div>`;
+        } else {
+          satAlertHtml = `<div class="alert-box alert-green"><span>✅</span><div>Εξαιρετικά κορεσμένα λιπαρά: <strong>${sat}g</strong> (ιδανικός στόχος &lt;11g).</div></div>`;
+        }
+
+        const macroRows = [
+          { name:'Θερμίδες', val:Math.round(totals.calories), target:goal.calories, unit:'kcal', color:totals.calories > goal.calories + 120 ? '#f59e0b' : '#10b981' },
+          { name:'Πρωτεΐνη', val:round1(totals.protein), target:goal.protein, unit:'g', color:'#38bdf8' },
+          { name:'Υδατάνθρακες', val:round1(totals.carbs), target:goal.carbs, unit:'g', color:'#a78bfa' },
+          { name:'Συνολικά Λιπαρά', val:round1(totals.fat), target:goal.fat, unit:'g', color:'#94a3b8' },
+          { name:'Κορεσμένα Λιπαρά (LDL Όριο <14g)', val:sat, target:goal.saturatedFat, unit:'g', color:satColor }
+        ];
+        document.getElementById('macrosContainer').innerHTML = macroRows.map((r) => {
+          const pct = Math.min(100, Math.round((r.val / r.target) * 100));
+          return `<div class="macro-item"><div class="macro-top"><span class="macro-name">${r.name}</span><span class="macro-val"><strong>${r.val}</strong> / ${r.target} ${r.unit}</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${r.color};"></div></div></div>`;
+        }).join('');
+        document.getElementById('satFatAlert').innerHTML = satAlertHtml;
+
+        const aiBadge = document.getElementById('aiStatusBadge');
+        aiBadge.textContent = state.settings.geminiApiKey ? 'Gemini AI Ενεργό' : 'Τοπικός Υπολογιστής';
+        aiBadge.className = 'badge ' + (state.settings.geminiApiKey ? 'badge-green' : 'badge-amber');
+
+        document.getElementById('platorelTimeInput').value = day.platorelTime || '14:00';
+        document.getElementById('platorelTakenToggle').classList.toggle('checked', !!day.platorelTaken);
+        renderPsylliumStatus();
+
+        const doses = day.psylliumDoses || [false, false];
+        document.getElementById('psylliumList').innerHTML = [0, 1].map((idx) => {
+          const checked = !!doses[idx];
+          return `<div class="check-row ${checked ? 'checked' : ''}" data-psyllium-idx="${idx}"><div class="check-box">${checked ? '✓' : ''}</div><div><div style="font-weight:700;font-size:14px;">Δόση Ψυλλίου #${idx + 1} (1 κ.γ. / ~5g)</div><div class="muted" style="font-size:12px;">Λήψη με άφθονο νερό, εκτός παραθύρου Platorel</div></div></div>`;
+        }).join('');
+        document.getElementById('waterCount').textContent = day.waterGlasses || 0;
+
+        const shieldDoneCount = LDL_SHIELD_ITEMS.filter((it) => day.ldlShield && day.ldlShield[it.id]).length;
+        document.getElementById('ldlShieldScore').textContent = `${shieldDoneCount} / ${LDL_SHIELD_ITEMS.length}`;
+        document.getElementById('ldlShieldList').innerHTML = LDL_SHIELD_ITEMS.map((item) => {
+          const checked = !!(day.ldlShield && day.ldlShield[item.id]);
+          return `<div class="check-row ${checked ? 'checked' : ''}" data-shield-id="${item.id}"><div class="check-box">${checked ? '✓' : ''}</div><div><div style="font-weight:700;font-size:14px;">${item.label}</div><div class="muted" style="font-size:12px;">${item.tip}</div></div></div>`;
+        }).join('');
+
+        document.getElementById('mealCountLabel').textContent = `${day.meals.length} γεύματα`;
+        document.getElementById('todayMealsList').innerHTML = day.meals.length === 0
+          ? `<div class="muted" style="text-align:center;padding:14px 0;">Δεν έχεις καταχωρήσει γεύματα για αυτή την ημέρα ακόμα.</div>`
+          : day.meals.map((meal) => `<div class="meal-item"><div class="meal-info"><div class="meal-name">${escapeHtml(meal.name)}</div><div class="meal-macros"><span class="pill"><strong>${Math.round(meal.calories)}</strong> kcal</span><span class="pill">Π: <strong>${round1(meal.protein)}g</strong></span><span class="pill">Υ: ${round1(meal.carbs)}g</span><span class="pill">Λ: ${round1(meal.fat)}g</span><span class="pill" style="color:${meal.saturatedFat > 4 ? '#fbbf24' : '#34d399'};">Κορ: <strong>${round1(meal.saturatedFat)}g</strong></span></div></div><button class="icon-btn" style="color:#f87171;" data-del-meal="${meal.id}" aria-label="Διαγραφή γεύματος">🗑️</button></div>`).join('');
+      }
+
+      function renderPsylliumStatus() {
+        const day = getDayData(selectedDate);
+        const w = evaluatePsylliumWindow(day.platorelTime || '14:00');
+        const badge = document.getElementById('psylliumWindowBadge');
+        const alertEl = document.getElementById('psylliumWindowAlert');
+        if (w.isSafe) {
+          badge.textContent = '🟢 Ασφαλές για Ψύλλιο';
+          badge.className = 'badge badge-green';
+          alertEl.innerHTML = `<div class="alert-box alert-green"><span>✅</span><div><strong>Ασφαλές για Ψύλλιο τώρα (${w.nowStr})!</strong><br>Απέχει &gt;2.5 ώρες από το Platorel (${escapeHtml(day.platorelTime)}).<br><span style="font-size:12px;opacity:0.9;">Απαγορευμένο παράθυρο: ${w.unsafeStart} – ${w.unsafeEnd}</span></div></div>`;
+        } else {
+          const hrs = Math.floor(w.minsRemaining / 60), mins = w.minsRemaining % 60;
+          const waitText = hrs > 0 ? `${hrs}ω ${mins}λ` : `${mins} λεπτά`;
+          badge.textContent = '🔴 Εντός Παραθύρου';
+          badge.className = 'badge badge-red';
+          alertEl.innerHTML = `<div class="alert-box alert-red"><span>⛔</span><div><strong>ΜΗΝ πάρεις Ψύλλιο τώρα (${w.nowStr})!</strong><br>Είσαι εντός ±2.5 ωρών από το Platorel (${w.unsafeStart} – ${w.unsafeEnd}). Το ψύλλιο δεσμεύει τη στατίνη.<br><strong>Ασφαλές ξανά σε: ${waitText} (μετά τις ${w.unsafeEnd}).</strong></div></div>`;
+        }
+      }
+
+      function localEstimateGreekMeal(text) {
+        const lower = text.toLowerCase();
+        if (lower.includes('τορτίγια') && lower.includes('κοτόπουλο') && lower.includes('ταρτάρ')) {
+          return { name:'Wrap Κοτόπουλο, Νουνού & Ταρτάρ', calories:522, protein:53, carbs:34, fat:18, saturatedFat:5.6, ldlNote:'Τοπική εκτίμηση.' };
+        }
+        const dict = [
+          { re:/τορτίγια|wrap|πίτα/i, kcal:170, p:5, c:28, f:4, s:1.0 },
+          { re:/κοτόπουλο|στήθος/i, kcal:195, p:36, c:0, f:4.5, s:1.2 },
+          { re:/νουνού|τυρί|φέτα/i, kcal:110, p:13, c:1, f:5.5, s:3.2 },
+          { re:/αυγό|αυγά/i, kcal:75, p:6.5, c:0.5, f:5.2, s:1.6 },
+          { re:/ταρτάρ/i, kcal:52, p:2.8, c:1.8, f:3.6, s:0.5 },
+          { re:/γιαούρτι/i, kcal:120, p:20, c:7, f:0.2, s:0.1 },
+          { re:/μπανάνα/i, kcal:105, p:1.3, c:27, f:0.4, s:0.1 },
+          { re:/καρύδια/i, kcal:105, p:2.5, c:2.2, f:10, s:0.9 },
+          { re:/βρώμη/i, kcal:150, p:5.5, c:27, f:2.5, s:0.5 },
+          { re:/ρύζι|μακαρόνια/i, kcal:210, p:4.5, c:45, f:1, s:0.2 },
+          { re:/τόνος/i, kcal:130, p:28, c:0, f:1, s:0.3 },
+          { re:/σολομός|ψάρι/i, kcal:260, p:26, c:0, f:16, s:3.2 },
+          { re:/ελαιόλαδο/i, kcal:120, p:0, c:0, f:13.5, s:1.9 },
+          { re:/clear whey|whey|πρωτεΐνη/i, kcal:85, p:20, c:0.5, f:0, s:0 }
+        ];
+        let kcal = 0, p = 0, c = 0, f = 0, s = 0, hits = 0;
+        dict.forEach((item) => { if (item.re.test(lower)) { kcal += item.kcal; p += item.p; c += item.c; f += item.f; s += item.s; hits++; } });
+        if (hits === 0) { kcal = 300; p = 18; c = 30; f = 10; s = 2.5; }
+        return { name:text.trim().slice(0, 55), calories:Math.round(kcal), protein:round1(p), carbs:round1(c), fat:round1(f), saturatedFat:round1(s), ldlNote:'Τοπική εκτίμηση.' };
+      }
+
+      async function callGeminiStructured(promptText, responseSchema, temperature = 0.2) {
+        const apiKey = state.settings.geminiApiKey.trim();
+        const model = state.settings.geminiModel || 'gemini-3.8-flash';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method:'POST',
+          headers:{ 'Content-Type':'application/json' },
+          body:JSON.stringify({
+            contents:[{ role:'user', parts:[{ text:promptText }] }],
+            generationConfig:{ temperature, responseMimeType:'application/json', responseSchema }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty AI response');
+        return JSON.parse(rawText);
+      }
+
+      async function handleAiMealLog() {
+        const input = document.getElementById('aiMealInput');
+        const text = input.value.trim();
+        if (!text) return showToast('Γράψε πρώτα τι έφαγες!');
+        const btn = document.getElementById('btnAiLogMeal');
+        btn.disabled = true; btn.textContent = '⏳ Ανάλυση...';
+        try {
+          let result;
+          if (state.settings.geminiApiKey.trim()) {
+            const schema = {
+              type:'OBJECT',
+              properties:{ name:{type:'STRING'}, calories:{type:'NUMBER'}, protein:{type:'NUMBER'}, carbs:{type:'NUMBER'}, fat:{type:'NUMBER'}, saturatedFat:{type:'NUMBER'}, ldlNote:{type:'STRING'} },
+              required:['name','calories','protein','carbs','fat','saturatedFat','ldlNote']
+            };
+            const prompt = `Είσαι διατροφολόγος. Υπολόγισε τα macros για το ελληνικό γεύμα: "${text}". Σημείωση: "σπιτική ταρτάρ" με γιαούρτι 0% (~26 kcal, ~0.25g κορεσμένα ανά κ.σ.), "Νουνού High Protein" φέτα (~50 kcal, 7g πρωτεΐνη, 2g λιπαρά, 1.3g κορεσμένα).`;
+            result = await callGeminiStructured(prompt, schema, 0.15);
+          } else {
+            result = localEstimateGreekMeal(text);
+          }
+          addMealToDay(selectedDate, result);
+          input.value = '';
+          showToast(`Προστέθηκε: ${result.name} (${Math.round(result.calories)} kcal)`);
+        } catch {
+          showToast('Σφάλμα Gemini API — χρήση τοπικής εκτίμησης');
+          addMealToDay(selectedDate, localEstimateGreekMeal(text));
+        } finally {
+          btn.disabled = false; btn.textContent = '✨ Υπολογισμός & Προσθήκη';
+        }
+      }
+
+      async function handleSuggestMeals() {
+        const day = getDayData(selectedDate);
+        const goal = GOALS[day.dayType] || GOALS.rest;
+        const totals = day.meals.reduce((a, m) => ({ calories:a.calories+(Number(m.calories)||0), protein:a.protein+(Number(m.protein)||0), saturatedFat:a.saturatedFat+(Number(m.saturatedFat)||0) }), { calories:0, protein:0, saturatedFat:0 });
+        const remKcal = Math.max(0, Math.round(goal.calories - totals.calories));
+        const remProt = Math.max(0, round1(goal.protein - totals.protein));
+        const remSat = Math.max(0, round1(goal.saturatedFat - totals.saturatedFat));
+        const pantry = document.getElementById('pantryInput').value.trim();
+
+        const btn = document.getElementById('btnSuggestMeal');
+        const box = document.getElementById('aiSuggestionsBox');
+        btn.disabled = true; btn.textContent = '⏳ Σκέφτομαι επιλογές...';
+        box.innerHTML = `<div class="muted">Αναλύω το υπόλοιπο (${remKcal} kcal, ${remProt}g πρωτ., ${remSat}g κορεσμένα)...</div>`;
+
+        try {
+          let data;
+          if (state.settings.geminiApiKey.trim()) {
+            const schema = {
+              type:'OBJECT',
+              properties:{
+                summary:{type:'STRING'},
+                suggestions:{
+                  type:'ARRAY',
+                  items:{
+                    type:'OBJECT',
+                    properties:{ name:{type:'STRING'}, ingredients:{type:'STRING'}, whyGood:{type:'STRING'}, calories:{type:'NUMBER'}, protein:{type:'NUMBER'}, carbs:{type:'NUMBER'}, fat:{type:'NUMBER'}, saturatedFat:{type:'NUMBER'} },
+                    required:['name','ingredients','whyGood','calories','protein','carbs','fat','saturatedFat']
+                  }
+                }
+              },
+              required:['summary','suggestions']
+            };
+            const prompt = `Άνδρας 31 ετών, 1.76μ, 75kg, οικογενής υπερχοληστερολαιμία (Platorel 5mg), body recomp. Υπόλοιπο ημέρας (${goal.label}): ${remKcal} kcal, ${remProt}g πρωτεΐνη, ${remSat}g κορεσμένα (αυστηρό όριο <14g). ${pantry ? `Υλικά στο σπίτι: "${pantry}".` : ''} Πρότεινε 3 LDL-φιλικά γεύματα/σνακ στα Ελληνικά.`;
+            data = await callGeminiStructured(prompt, schema, 0.45);
+          } else {
+            data = localSuggestMeals(remKcal, remProt, remSat, pantry);
+          }
+          renderSuggestions(data);
+        } catch {
+          renderSuggestions(localSuggestMeals(remKcal, remProt, remSat, pantry));
+          showToast('Χρήση τοπικών προτάσεων');
+        } finally {
+          btn.disabled = false; btn.textContent = '🧠 Τι να φάω τώρα;';
+        }
+      }
+
+      function localSuggestMeals(remKcal, remProt, remSat, pantry) {
+        const pool = [
+          { name:'Σαλάτα Τόνου με Λευκά Φασόλια & Λεμόνι', ingredients:'120γρ τόνος σε νερό, 100γρ φασόλια, ντοματίνια, 1 κ.σ. ελαιόλαδο, λεμόνι', whyGood:'Υψηλή πρωτεΐνη + διαλυτές ίνες οσπρίων.', calories:360, protein:35, carbs:22, fat:14, saturatedFat:2.1 },
+          { name:'Μπολ Γιαούρτι 0% + Βρώμη + Μήλο + Καρύδια', ingredients:'200γρ γιαούρτι 0%, 35γρ βρώμη, 1 μήλο, 3 καρύδια, κανέλα', whyGood:'β-γλυκάνες + πηκτίνη + Ω3 για μείωση LDL.', calories:345, protein:24, carbs:44, fat:7.5, saturatedFat:0.7 },
+          { name:'Ασπράδια Ομελέτα με Σπανάκι & Ψωμί Ολικής', ingredients:'180γρ ασπράδια + 1 αυγό, σπανάκι, 1 φέτα ολικής', whyGood:'Άριστη αναλογία πρωτεΐνης/θερμίδων.', calories:270, protein:31, carbs:16, fat:7, saturatedFat:1.9 },
+          { name:'1 Scoop Clear Whey + 1 Μπανάνα', ingredients:'1 scoop Myprotein Clear Whey + 1 μικρή μπανάνα', whyGood:'Μηδενικά κορεσμένα (0g), γρήγορη πρωτεΐνη.', calories:185, protein:21, carbs:24, fat:0.4, saturatedFat:0 }
+        ];
+        const filtered = pool.filter((m) => m.saturatedFat <= Math.max(2, remSat) && m.calories <= Math.max(220, remKcal + 80));
+        return {
+          summary: `Σου μένουν ${remKcal} kcal, ${remProt}g πρωτεΐνη και ${remSat}g κορεσμένα.${pantry ? ` Υλικά: "${pantry}"` : ''}`,
+          suggestions: (filtered.length ? filtered : pool).slice(0, 3)
+        };
+      }
+
+      function renderSuggestions(data) {
+        const list = data.suggestions || [];
+        window._lastAiSuggestions = list;
+        document.getElementById('aiSuggestionsBox').innerHTML = `
+          <div class="alert-box alert-green" style="margin-bottom:10px;"><span>💡</span><div style="font-weight:500;">${escapeHtml(data.summary)}</div></div>
+          ${list.map((s, idx) => `
+            <div class="meal-item" style="flex-direction:column;align-items:stretch;">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+                <div class="meal-name">${escapeHtml(s.name)}</div>
+                <span class="badge ${s.saturatedFat <= 2 ? 'badge-green' : 'badge-amber'}">Κορ: ${round1(s.saturatedFat)}g</span>
+              </div>
+              <div class="muted" style="font-size:12px;">${escapeHtml(s.ingredients)}</div>
+              <div style="font-size:12px;color:#a7f3d0;">🛡️ ${escapeHtml(s.whyGood)}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
+                <div class="meal-macros"><span class="pill"><strong>${Math.round(s.calories)}</strong> kcal</span><span class="pill">Π: <strong>${round1(s.protein)}g</strong></span><span class="pill">Υ: ${round1(s.carbs)}g</span><span class="pill">Λ: ${round1(s.fat)}g</span></div>
+                <button class="btn btn-primary btn-sm" data-add-suggestion="${idx}">+ Προσθήκη</button>
+              </div>
+            </div>`).join('')}`;
+      }
+
+      function addMealToDay(dateStr, meal) {
+        getDayData(dateStr).meals.unshift({
+          id:'m_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+          name:meal.name, calories:Number(meal.calories)||0, protein:Number(meal.protein)||0,
+          carbs:Number(meal.carbs)||0, fat:Number(meal.fat)||0, saturatedFat:Number(meal.saturatedFat)||0
+        });
+        saveState();
+        renderToday();
+      }
+
+      function renderWorkout() {
+        const weekKey = getWeekKey();
+        const wk = getWeekWorkout(weekKey);
+        document.getElementById('weekRangeLabel').textContent = `${weekKey.slice(5)} → ${addDays(weekKey, 6).slice(5)}`;
+        document.getElementById('weeklyWeightsStatus').textContent = wk.weightsDone ? '1 / 1 ✅' : '0 / 1';
+        document.getElementById('weeklyWeightsStatus').style.color = wk.weightsDone ? '#10b981' : '#f1f5f9';
+        document.getElementById('weeklyFootballStatus').textContent = wk.footballDone ? '1 / 1 ✅' : '0 / 1';
+        document.getElementById('weeklyFootballStatus').style.color = wk.footballDone ? '#10b981' : '#f1f5f9';
+
+        document.getElementById('exercisesContainer').innerHTML = state.exerciseTemplates.map((tpl) => {
+          const log = wk.exerciseLog.find((x) => x.id === tpl.id) || { sets:tpl.sets, reps:tpl.reps, weight:tpl.weight };
+          const last = state.exerciseLast[tpl.id];
+          const lastTxt = last ? `Προηγ: ${last.weight}kg × ${last.reps} (${last.sets} σετ)` : 'Πρώτη καταγραφή';
+          return `<div class="ex-card"><div class="ex-head"><div><div class="ex-name">${escapeHtml(tpl.name)}</div><div class="muted" style="font-size:12px;">${escapeHtml(tpl.muscle)} • ${escapeHtml(lastTxt)}</div></div><div class="ex-target">${escapeHtml(tpl.target)}</div></div><div class="ex-inputs"><div><label class="field-label" style="text-align:center;">Σετ</label><input type="number" min="1" max="10" value="${log.sets}" data-ex-id="${tpl.id}" data-ex-field="sets" /></div><div><label class="field-label" style="text-align:center;">Επαν.</label><input type="number" min="1" max="50" value="${log.reps}" data-ex-id="${tpl.id}" data-ex-field="reps" /></div><div><label class="field-label" style="text-align:center;">Κιλά (kg)</label><input type="number" step="0.5" min="0" value="${log.weight}" data-ex-id="${tpl.id}" data-ex-field="weight" /></div></div></div>`;
+        }).join('');
+
+        document.getElementById('footballDoneToggle').classList.toggle('checked', !!wk.footballDone);
+        document.getElementById('statinMuscleSelect').value = wk.muscleStatus || 'great';
+        renderStatinAdvice(wk);
+      }
+
+      function renderStatinAdvice(wk) {
+        let html = '';
+        if (wk.footballDone) {
+          html += `<div class="alert-box alert-green" style="margin-bottom:8px;"><span>💧</span><div><strong>Υπενθύμιση Ενυδάτωσης 8x8:</strong> Μετά από 60' έντονο ποδόσφαιρο, στόχευσε σε +2 extra ποτήρια νερό (ή ηλεκτρολύτες) και κατανάλωσε πρωτεΐνη (π.χ. Clear Whey).</div></div>`;
+        }
+        if (wk.muscleStatus === 'pain') {
+          html += `<div class="alert-box alert-red"><span>🩺</span><div><strong>Προσοχή Στατίνης (Platorel 5mg):</strong> Αν νιώθεις ασυνήθιστο, συμμετρικό μυϊκό πόνο, έντονη κόπωση ή σκουρόχρωμα ούρα, <strong>απόφυγε έντονη άσκηση</strong>, ενυδατώσου καλά και επικοινώνησε με τον γιατρό σου (έλεγχος CPK).</div></div>`;
+        } else if (wk.muscleStatus === 'mild') {
+          html += `<div class="alert-box alert-amber"><span>🦵</span><div><strong>Ήπιο πιάσιμο:</strong> Φυσιολογικό DOMS μετά από βάρη ή σπριντ 8x8. Βεβαιώσου ότι πίνεις 2.5–3L νερό και κοιμάσαι ≥7 ώρες.</div></div>`;
+        } else {
+          html += `<div class="alert-box alert-green"><span>💪</span><div><strong>Άριστη μυϊκή κατάσταση:</strong> Καμία ένδειξη μυαλγίας από το Platorel. Συνέχισε σταθερά!</div></div>`;
+        }
+        document.getElementById('statinAdviceBox').innerHTML = html;
+      }
+
+      function renderRecipes() {
+        document.getElementById('recipesList').innerHTML = state.recipes.map((r) => `
+          <div class="recipe-card">
+            <div class="recipe-head">
+              <div><div class="recipe-title">${escapeHtml(r.name)}</div>${r.summary ? `<div class="muted" style="font-size:12px;margin-top:3px;">${escapeHtml(r.summary)}</div>` : ''}</div>
+              <span class="badge ${r.saturatedFat <= 1 ? 'badge-green' : 'badge-amber'}">Κορ: ${round1(r.saturatedFat)}g</span>
+            </div>
+            <div class="meal-macros" style="margin-bottom:10px;"><span class="pill"><strong>${Math.round(r.calories)}</strong> kcal</span><span class="pill">Πρωτ: <strong>${round1(r.protein)}g</strong></span><span class="pill">Υδατ: ${round1(r.carbs)}g</span><span class="pill">Λιπ: ${round1(r.fat)}g</span></div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary btn-sm" style="flex:1;" data-quick-add="${r.id}">+ Προσθήκη στο Σήμερα</button>
+              ${r.fullRecipe && r.fullRecipe.length ? `<button class="btn btn-secondary btn-sm" data-view-recipe="${r.id}">📖 Συνταγή</button>` : ''}
+              ${!r.builtIn ? `<button class="icon-btn" style="color:#f87171;" data-del-recipe="${r.id}" aria-label="Διαγραφή">🗑️</button>` : ''}
+            </div>
+          </div>`).join('');
+      }
+
+      function getLast7DaysMetrics() {
+        const today = getLocalDateStr(), rows = [];
+        for (let i = 6; i >= 0; i--) {
+          const dStr = addDays(today, -i), day = state.days[dStr];
+          const totals = (day && day.meals ? day.meals : []).reduce((a, m) => ({ calories:a.calories+(Number(m.calories)||0), protein:a.protein+(Number(m.protein)||0), saturatedFat:a.saturatedFat+(Number(m.saturatedFat)||0) }), { calories:0, protein:0, saturatedFat:0 });
+          const [y, m, d] = dStr.split('-').map(Number);
+          rows.push({ date:dStr, label:new Date(y, m - 1, d).toLocaleDateString('el-GR', { weekday:'short' }).slice(0, 3), ...totals, hasData:!!(day && day.meals && day.meals.length) });
+        }
+        return rows;
+      }
+
+      function renderProgress() {
+        const days7 = getLast7DaysMetrics(), activeDays = days7.filter((d) => d.hasData), div = activeDays.length || 1;
+        const avgKcal = Math.round(activeDays.reduce((s, d) => s + d.calories, 0) / div);
+        const avgProt = round1(activeDays.reduce((s, d) => s + d.protein, 0) / div);
+        const avgSat = round1(activeDays.reduce((s, d) => s + d.saturatedFat, 0) / div);
+        document.getElementById('avgKcal').textContent = activeDays.length ? avgKcal : '—';
+        document.getElementById('avgProtein').textContent = activeDays.length ? `${avgProt}g` : '—';
+        const satEl = document.getElementById('avgSatFat');
+        satEl.textContent = activeDays.length ? `${avgSat}g` : '—';
+        satEl.style.color = !activeDays.length ? '#f1f5f9' : (avgSat > 14 ? '#ef4444' : avgSat >= 11 ? '#f59e0b' : '#10b981');
+        renderWeeklySvgChart(days7, activeChartMetric);
+        renderWeightSection();
+        renderLipidsSection();
+      }
+
+      function renderWeeklySvgChart(days7, metric) {
+        const W = 340, H = 165, padL = 32, padR = 10, padT = 18, padB = 26, chartW = W - padL - padR, chartH = H - padT - padB;
+        const vals = days7.map((d) => d[metric]);
+        let maxVal = Math.max(...vals, metric === 'saturatedFat' ? 16 : metric === 'protein' ? 160 : 2100) || 100;
+        const barW = Math.floor(chartW / 7) - 10;
+        const threshold = metric === 'saturatedFat' ? 14 : metric === 'protein' ? 145 : 1850;
+        const threshY = padT + chartH - (threshold / maxVal) * chartH;
+        const barsHtml = days7.map((d, idx) => {
+          const val = d[metric], bh = Math.max(2, (val / maxVal) * chartH), x = padL + idx * (chartW / 7) + 5, y = padT + chartH - bh;
+          let fill = metric === 'calories' ? '#10b981' : metric === 'saturatedFat' ? (val > 14 ? '#ef4444' : val >= 11 ? '#f59e0b' : '#10b981') : '#38bdf8';
+          return `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="6" fill="${d.hasData ? fill : 'rgba(148,163,184,0.2)'}" /><text x="${x + barW/2}" y="${y - 5}" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="700">${d.hasData ? Math.round(val) : ''}</text><text x="${x + barW/2}" y="${H - 6}" text-anchor="middle" fill="#94a3b8" font-size="10">${escapeHtml(d.label)}</text>`;
+        }).join('');
+        document.getElementById('weeklyChartBox').innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="svg-chart"><line x1="${padL}" y1="${threshY}" x2="${W - padR}" y2="${threshY}" stroke="#f59e0b" stroke-dasharray="4 3" stroke-width="1.2" opacity="0.8"/><text x="${padL - 4}" y="${threshY + 3}" text-anchor="end" fill="#fbbf24" font-size="9" font-weight="700">${threshold}</text><line x1="${padL}" y1="${padT + chartH}" x2="${W - padR}" y2="${padT + chartH}" stroke="rgba(148,163,184,0.25)" stroke-width="1"/>${barsHtml}</svg>`;
+      }
+
+      function renderWeightSection() {
+        const sorted = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+        const first = sorted[0]?.kg ?? 75.0, latest = sorted[sorted.length - 1]?.kg ?? 75.0, delta = round1(latest - first);
+        const badge = document.getElementById('weightDeltaBadge');
+        badge.textContent = `${latest.toFixed(1)} kg (${delta > 0 ? '+' : ''}${delta} kg)`;
+        badge.className = 'badge ' + (delta <= 0 ? 'badge-green' : 'badge-amber');
+        const chartBox = document.getElementById('weightChartBox');
+        if (sorted.length >= 2) {
+          const W = 340, H = 110, padX = 24, padY = 18, kgs = sorted.map((w) => w.kg);
+          const minK = Math.min(...kgs) - 0.5, maxK = Math.max(...kgs) + 0.5, span = Math.max(1, maxK - minK);
+          const pts = sorted.map((w, i) => ({ x:padX + (i / (sorted.length - 1)) * (W - padX * 2), y:padY + (1 - (w.kg - minK) / span) * (H - padY * 2), kg:w.kg }));
+          chartBox.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="svg-chart"><polyline fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.map(p=>`${p.x},${p.y}`).join(' ')}"/>${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#34d399" stroke="#0b1120" stroke-width="1.5"/><text x="${p.x}" y="${p.y - 8}" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="700">${p.kg.toFixed(1)}</text>`).join('')}</svg>`;
+        } else {
+          chartBox.innerHTML = `<div class="muted" style="font-size:12px;">Πρόσθεσε άλλη μία μέτρηση για να εμφανιστεί το γράφημα τάσης.</div>`;
+        }
+        document.getElementById('weightHistoryList').innerHTML = [...sorted].reverse().slice(0, 6).map((w) => `<div class="meal-item" style="padding:8px 12px;"><div><strong>${w.kg.toFixed(1)} kg</strong><span class="muted" style="margin-left:8px;font-size:12px;">${escapeHtml(w.date)}</span></div>${state.weights.length > 1 ? `<button class="icon-btn" style="min-width:34px;height:34px;color:#f87171;" data-del-weight="${w.id}">✕</button>` : ''}</div>`).join('');
+      }
+
+      function renderLipidsSection() {
+        const list = [...state.lipids].sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('lipidList').innerHTML = !list.length
+          ? `<div class="muted" style="text-align:center;padding:8px 0;">Καταχώρησε τις αιματολογικές σου εξετάσεις για να παρακολουθείς την πτώση της LDL.</div>`
+          : list.map((item) => {
+              const ldlClass = item.ldl <= 70 ? 'badge-green' : item.ldl <= 100 ? 'badge-blue' : 'badge-amber';
+              return `<div class="meal-item" style="flex-direction:column;align-items:stretch;"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>📅 ${escapeHtml(item.date)}</strong><div style="display:flex;gap:6px;align-items:center;"><span class="badge ${ldlClass}">LDL: ${item.ldl} mg/dL</span><button class="icon-btn" style="min-width:34px;height:34px;color:#f87171;" data-del-lipid="${item.id}">🗑️</button></div></div><div class="meal-macros" style="margin-top:6px;"><span class="pill">Ολική: <strong>${item.total}</strong></span><span class="pill">LDL: <strong>${item.ldl}</strong></span><span class="pill" style="color:#34d399;">HDL: <strong>${item.hdl}</strong></span><span class="pill">Τριγλ: <strong>${item.tg}</strong></span></div></div>`;
+            }).join('');
+      }
+
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+      function exportBackupJson() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = `recomp-ldl-backup-${getLocalDateStr()}.json`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        showToast('Εξήχθη το αρχείο Backup (JSON)!');
+      }
+      function importBackupJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || typeof parsed !== 'object' || !parsed.days) throw new Error();
+            const base = createInitialState();
+            state = { ...base, ...parsed, settings:{ ...base.settings, ...(parsed.settings || {}) } };
+            saveState(); renderAll(); closeModal('settingsModal'); showToast('Το Backup εισήχθη επιτυχώς!');
+          } catch { showToast('Σφάλμα: Μη έγκυρο αρχείο JSON.'); }
+        };
+        reader.readAsText(file);
+      }
+      function renderAll() { renderToday(); renderWorkout(); renderRecipes(); renderProgress(); }
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tab}`));
+        if (tab === 'progress') renderProgress();
+        if (tab === 'workout') renderWorkout();
+        if (tab === 'recipes') renderRecipes();
+        if (tab === 'today') renderToday();
+      }));
+
+      document.getElementById('btnPrevDay').addEventListener('click', () => { selectedDate = addDays(selectedDate, -1); renderToday(); });
+      document.getElementById('btnNextDay').addEventListener('click', () => { selectedDate = addDays(selectedDate, 1); renderToday(); });
+      document.getElementById('btnDayRest').addEventListener('click', () => { getDayData(selectedDate).dayType = 'rest'; saveState(); renderToday(); });
+      document.getElementById('btnDayTrain').addEventListener('click', () => { getDayData(selectedDate).dayType = 'training'; saveState(); renderToday(); });
+
+      document.getElementById('btnAiLogMeal').addEventListener('click', handleAiMealLog);
+      document.getElementById('btnSuggestMeal').addEventListener('click', handleSuggestMeals);
+      document.getElementById('aiSuggestionsBox').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-add-suggestion]');
+        if (!btn) return;
+        const item = (window._lastAiSuggestions || [])[Number(btn.dataset.addSuggestion)];
+        if (item) { addMealToDay(selectedDate, item); showToast(`Προστέθηκε: ${item.name}`); }
+      });
+
+      document.getElementById('btnManualMeal').addEventListener('click', () => openModal('manualMealModal'));
+      document.getElementById('btnSaveManualMeal').addEventListener('click', () => {
+        const name = document.getElementById('manName').value.trim();
+        if (!name) return showToast('Βάλε ονομασία γεύματος');
+        addMealToDay(selectedDate, {
+          name, calories:Number(document.getElementById('manKcal').value)||0, protein:Number(document.getElementById('manProt').value)||0,
+          carbs:Number(document.getElementById('manCarb').value)||0, fat:Number(document.getElementById('manFat').value)||0, saturatedFat:Number(document.getElementById('manSat').value)||0
+        });
+        ['manName','manKcal','manProt','manCarb','manFat','manSat'].forEach((id) => document.getElementById(id).value = '');
+        closeModal('manualMealModal'); showToast('Το γεύμα προστέθηκε!');
+      });
+
+      document.getElementById('todayMealsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-meal]');
+        if (!btn) return;
+        const day = getDayData(selectedDate);
+        day.meals = day.meals.filter((m) => m.id !== btn.dataset.delMeal);
+        saveState(); renderToday(); showToast('Διαγράφηκε');
+      });
+
+      document.getElementById('platorelTimeInput').addEventListener('change', (e) => {
+        const val = e.target.value || '14:00';
+        getDayData(selectedDate).platorelTime = val; state.settings.platorelTime = val;
+        saveState(); renderPsylliumStatus();
+      });
+      document.getElementById('platorelTakenToggle').addEventListener('click', () => {
+        const day = getDayData(selectedDate); day.platorelTaken = !day.platorelTaken; saveState(); renderToday();
+      });
+      document.getElementById('psylliumList').addEventListener('click', (e) => {
+        const row = e.target.closest('[data-psyllium-idx]');
+        if (!row) return;
+        const idx = Number(row.dataset.psylliumIdx), day = getDayData(selectedDate);
+        if (!day.psylliumDoses) day.psylliumDoses = [false, false];
+        const nextState = !day.psylliumDoses[idx];
+        if (nextState) {
+          const w = evaluatePsylliumWindow(day.platorelTime || '14:00');
+          if (!w.isSafe) showToast(`⚠️ Προσοχή! Εντός ±2.5ω από Platorel (ασφαλές μετά ${w.unsafeEnd})`);
+          day.ldlShield = day.ldlShield || {}; day.ldlShield.psyllium = true;
+        }
+        day.psylliumDoses[idx] = nextState; saveState(); renderToday();
+      });
+
+      document.getElementById('btnWaterPlus').addEventListener('click', () => { const d = getDayData(selectedDate); d.waterGlasses = (d.waterGlasses||0)+1; saveState(); renderToday(); });
+      document.getElementById('btnWaterMinus').addEventListener('click', () => { const d = getDayData(selectedDate); d.waterGlasses = Math.max(0,(d.waterGlasses||0)-1); saveState(); renderToday(); });
+      document.getElementById('ldlShieldList').addEventListener('click', (e) => {
+        const row = e.target.closest('[data-shield-id]');
+        if (!row) return;
+        const day = getDayData(selectedDate); day.ldlShield = day.ldlShield || {};
+        day.ldlShield[row.dataset.shieldId] = !day.ldlShield[row.dataset.shieldId];
+        saveState(); renderToday();
+      });
+
+      document.getElementById('exercisesContainer').addEventListener('input', (e) => {
+        const { exId, exField } = e.target.dataset;
+        if (!exId || !exField) return;
+        const entry = getWeekWorkout().exerciseLog.find((x) => x.id === exId);
+        if (entry) { entry[exField] = Number(e.target.value) || 0; saveState(); }
+      });
+      document.getElementById('btnFinishGym').addEventListener('click', () => {
+        const wk = getWeekWorkout(); wk.weightsDone = true; wk.weightsDate = getLocalDateStr();
+        wk.exerciseLog.forEach((e) => { state.exerciseLast[e.id] = { sets:e.sets, reps:e.reps, weight:e.weight }; });
+        getDayData(getLocalDateStr()).dayType = 'training';
+        saveState(); renderWorkout(); renderToday();
+        showToast('Μπράβο! Καταγράφηκε η προπόνηση & ενημερώθηκε το Progressive Overload.');
+      });
+      document.getElementById('footballDoneToggle').addEventListener('click', () => {
+        const wk = getWeekWorkout(); wk.footballDone = !wk.footballDone; wk.footballDate = wk.footballDone ? getLocalDateStr() : null;
+        if (wk.footballDone) { getDayData(getLocalDateStr()).dayType = 'training'; showToast('Καταγράφηκε το 8x8! Θυμήσου extra ενυδάτωση.'); }
+        saveState(); renderWorkout(); renderToday();
+      });
+      document.getElementById('statinMuscleSelect').addEventListener('change', (e) => {
+        const wk = getWeekWorkout(); wk.muscleStatus = e.target.value; saveState(); renderStatinAdvice(wk);
+      });
+
+      document.getElementById('recipesList').addEventListener('click', (e) => {
+        const addBtn = e.target.closest('[data-quick-add]');
+        if (addBtn) {
+          const r = state.recipes.find((x) => x.id === addBtn.dataset.quickAdd);
+          if (r) { addMealToDay(selectedDate, r); showToast(`Προστέθηκε: ${r.name}`); }
+          return;
+        }
+        const viewBtn = e.target.closest('[data-view-recipe]');
+        if (viewBtn) {
+          const r = state.recipes.find((x) => x.id === viewBtn.dataset.viewRecipe);
+          if (r) {
+            currentDetailRecipeId = r.id;
+            document.getElementById('rdTitle').textContent = r.name;
+            document.getElementById('rdBody').innerHTML = `<p class="muted" style="margin-top:0;">${r.calories} kcal • ${r.protein}g Πρωτ. • ${r.carbs}g Υδατ. • ${r.fat}g Λιπ. • ${r.saturatedFat}g Κορεσμένα</p><strong>Υλικά Συνταγής:</strong><ul style="padding-left:18px;margin:8px 0 0;">${r.fullRecipe.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`;
+            openModal('recipeDetailModal');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-recipe]');
+        if (delBtn) { state.recipes = state.recipes.filter((x) => x.id !== delBtn.dataset.delRecipe); saveState(); renderRecipes(); showToast('Αφαιρέθηκε'); }
+      });
+      document.getElementById('rdQuickAddBtn').addEventListener('click', () => {
+        const r = state.recipes.find((x) => x.id === currentDetailRecipeId);
+        if (r) { addMealToDay(selectedDate, r); closeModal('recipeDetailModal'); showToast(`Προστέθηκε: ${r.name}`); }
+      });
+      document.getElementById('btnNewFavorite').addEventListener('click', () => openModal('newFavModal'));
+      document.getElementById('btnSaveFav').addEventListener('click', () => {
+        const name = document.getElementById('favName').value.trim();
+        if (!name) return showToast('Βάλε τίτλο συνταγής!');
+        const desc = document.getElementById('favDesc').value.trim();
+        state.recipes.push({
+          id:'fav_' + Date.now(), builtIn:false, name, summary:desc,
+          fullRecipe:desc ? desc.split(',').map((s) => s.trim()).filter(Boolean) : [],
+          calories:Number(document.getElementById('favKcal').value)||0, protein:Number(document.getElementById('favProt').value)||0,
+          carbs:Number(document.getElementById('favCarb').value)||0, fat:Number(document.getElementById('favFat').value)||0, saturatedFat:Number(document.getElementById('favSat').value)||0
+        });
+        saveState();
+        ['favName','favDesc','favKcal','favProt','favCarb','favFat','favSat'].forEach((id) => document.getElementById(id).value = '');
+        closeModal('newFavModal'); renderRecipes(); showToast('Αποθηκεύτηκε στα Αγαπημένα!');
+      });
+
+      document.querySelectorAll('[data-chart]').forEach((btn) => btn.addEventListener('click', () => {
+        activeChartMetric = btn.dataset.chart;
+        document.querySelectorAll('[data-chart]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderProgress();
+      }));
+      document.getElementById('btnAddWeight').addEventListener('click', () => {
+        const kg = parseFloat(document.getElementById('weightInput').value);
+        if (isNaN(kg) || kg < 35 || kg > 250) return showToast('Βάλε έγκυρο βάρος (kg)');
+        state.weights.push({ id:'w_' + Date.now(), date:getLocalDateStr(), kg:round1(kg) });
+        document.getElementById('weightInput').value = ''; saveState(); renderWeightSection(); showToast(`Καταγράφηκε: ${kg.toFixed(1)} kg`);
+      });
+      document.getElementById('weightHistoryList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-weight]');
+        if (!btn) return;
+        state.weights = state.weights.filter((w) => w.id !== btn.dataset.delWeight); saveState(); renderWeightSection();
+      });
+
+      document.getElementById('lipidDate').value = getLocalDateStr();
+      document.getElementById('btnAddLipid').addEventListener('click', () => {
+        const date = document.getElementById('lipidDate').value || getLocalDateStr();
+        const total = Number(document.getElementById('lipidTotal').value)||0, ldl = Number(document.getElementById('lipidLDL').value)||0, hdl = Number(document.getElementById('lipidHDL').value)||0, tg = Number(document.getElementById('lipidTG').value)||0;
+        if (!ldl && !total) return showToast('Συμπλήρωσε τουλάχιστον Ολική & LDL');
+        state.lipids.push({ id:'lip_' + Date.now(), date, total, ldl, hdl, tg });
+        ['lipidTotal','lipidLDL','lipidHDL','lipidTG'].forEach((id) => document.getElementById(id).value = '');
+        saveState(); renderLipidsSection(); showToast('Αποθηκεύτηκε η εξέταση λιπιδίων!');
+      });
+      document.getElementById('lipidList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-lipid]');
+        if (!btn) return;
+        state.lipids = state.lipids.filter((l) => l.id !== btn.dataset.delLipid); saveState(); renderLipidsSection();
+      });
+
+      document.getElementById('btnOpenSettings').addEventListener('click', () => {
+        document.getElementById('geminiKeyInput').value = state.settings.geminiApiKey || '';
+        document.getElementById('geminiModelSelect').value = state.settings.geminiModel || 'gemini-3.8-flash';
+        openModal('settingsModal');
+      });
+      document.getElementById('btnSaveSettings').addEventListener('click', () => {
+        state.settings.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
+        state.settings.geminiModel = document.getElementById('geminiModelSelect').value;
+        saveState(); closeModal('settingsModal'); renderToday(); showToast('Οι ρυθμίσεις αποθηκεύτηκαν!');
+      });
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
+      document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); }));
+
+      document.getElementById('btnExportModal').addEventListener('click', exportBackupJson);
+      document.getElementById('btnExportProgress').addEventListener('click', exportBackupJson);
+      const triggerImport = () => document.getElementById('importFileInput').click();
+      document.getElementById('btnImportModal').addEventListener('click', triggerImport);
+      document.getElementById('btnImportProgress').addEventListener('click', triggerImport);
+      document.getElementById('importFileInput').addEventListener('change', (e) => { importBackupJson(e.target.files[0]); e.target.value = ''; });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      }
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault(); deferredPrompt = e;
+        document.getElementById('installBanner').classList.remove('hidden');
+      });
+      document.getElementById('btnInstallPWA').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null;
+        document.getElementById('installBanner').classList.add('hidden');
+      });
+
+      setInterval(renderPsylliumStatus, 30000);
+      renderAll();
+    })();
+  </script>
+</body>
+        </html>
